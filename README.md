@@ -1,44 +1,71 @@
+<div align="center">
+
 # MCP Device Control
 
-**MCP Device Control** is a self-hosted **multi-device MCP fleet & security control plane**. It lets you connect your own Linux servers, Raspberry Pis, Windows PCs, and Android Linux chroots to a single private gateway and control them securely from any MCP-compatible AI client (Gemini, Claude, ChatGPT, MCP Inspector, etc.).
+**Self-hosted multi-device MCP fleet & security control plane.**  
+Connect your Linux servers, Raspberry Pis, Windows PCs, and Android Linux chroots to a single private gateway and manage them securely from any MCP-compatible AI client.
 
-Everything runs on your own infrastructure—no third-party cloud relay, no vendor lock-in.
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Node.js](https://img.shields.io/badge/Node.js-22%2B-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![Docker](https://img.shields.io/badge/Docker-Compose%20Ready-2496ED?logo=docker&logoColor=white)](docker-compose.yml)
+[![MCP](https://img.shields.io/badge/Protocol-MCP%20%2F%20OAuth%202.1-6366F1)](#connecting-ai-clients-oauth)
+[![Platforms](https://img.shields.io/badge/Platforms-Linux%20%7C%20Windows%20%7C%20Android%20Chroot-111827)](#installing-device-agents)
 
-## What's Included
+[Features](#-features) · [Architecture](#-architecture) · [Docker Compose](#-quick-start-docker-compose) · [Install Agents](#-installing-device-agents) · [AI OAuth](#-connecting-ai-clients-oauth) · [Configuration](#-environment-variables) · [Security](#-security-model) · [License](#-license)
 
-| Folder | What it does |
-| :--- | :--- |
-| `gateway/` | Node.js relay server, SQLite database, built-in OAuth 2.1 server (`oauth.js`), device pairing, policy/approval engine, and the web **Admin UI** (`gateway/ui/`). |
-| `agent/` | Managed device agent that runs on each target machine, enforces local execution policies, writes rotating local audit logs, and spawns the local stdio MCP tool worker. |
-| `download/` | One-line installer scripts for Linux (`systemd`), Linux/Android chroots (`--no-systemd`), and Windows (`PowerShell`). |
-| `oauth-gateway/` | Optional Python/FastMCP **Google Account OAuth proxy** (backed by Redis) if you want AI clients to sign in with Google instead of the built-in admin-token OAuth consent page. |
-| `scripts/` | Helper scripts (including `apply-main-protection.sh` for GitHub `main` branch protection). |
-
-## How It Works
-
-1. **Gateway (`gateway/`)** runs in Docker on your server behind an HTTPS reverse proxy (Nginx, Caddy, or Traefik).
-2. **Web Admin UI (`/admin`)** lets you view online devices, generate one-line install commands, manage per-device access policies, and inspect live activity/audit logs.
-3. **Device Agent (`agent/`)** connects outbound over WebSocket (`wss://<your-domain>/device`)—so your home PCs, Raspberry Pis, and phones don't need any open inbound ports.
-4. **AI Client OAuth (`/mcp`)** connects your AI assistant using either:
-   - **Built-in OAuth 2.1 (default, 1 container):** Full RFC 8414/9728 metadata, RFC 7591 dynamic client registration, PKCE (S256), and refresh token rotation—approved with your Admin Token.
-   - **Google OAuth Proxy (optional `--profile google-oauth`):** Sign in with your allowlisted Google account (`ALLOWED_GOOGLE_EMAIL`), with encrypted session storage in Redis.
+</div>
 
 ---
 
-## Quick Start (Step-by-Step)
+## ✨ Features
+
+- 🌐 **100% Self-Hosted Relay & Gateway** — Runs as a single Node.js container backed by SQLite. No third-party cloud relay, no subscriptions, no vendor lock-in.
+- 🖥️ **Multi-Device Fleet Management** — Enroll and switch between Linux (`x64` / `ARM64`), Raspberry Pi, Windows (`x64` / `ARM64`), and non-systemd Linux environments (such as Android Termux/Debian chroots and containers via `--no-systemd`).
+- 🎛️ **Built-In Web Admin UI (`/admin`)** — Monitor online/offline devices, copy one-line OS-specific install commands, manage per-device access levels, and browse aggregated Activity & Audit dashboards.
+- 🔐 **Dual OAuth 2.1 Support** — Connect Gemini, Claude, ChatGPT, or any MCP client using either the **built-in OAuth 2.1 server** (PKCE + Dynamic Client Registration + Admin Token consent) or the optional **Google Account OAuth Proxy** (backed by Redis).
+- 🛡️ **Policy & Approval Engine** — Enforces per-device execution policies, path boundaries, elevation guards, and signed delegation checks.
+- 📜 **Bounded Rotating Audit Logs** — Every agent maintains automatic rotating local JSONL audit logs (`2 MiB` / `8,192` records, `5` archives) synced with gateway audit summaries.
+- 🔌 **Zero Inbound Ports on Devices** — Agents dial out over HTTPS/WebSockets (`wss://`), so home PCs, Pis, and phones work cleanly behind NAT and firewalls.
+
+---
+
+## 🧭 Architecture
+
+```mermaid
+flowchart LR
+    AI["AI Clients<br/>(Gemini, Claude, ChatGPT, MCP Inspector)"]
+    OG["Optional Google OAuth Proxy<br/>(oauth-gateway + Redis)"]
+    GW["MCP Device Control Gateway<br/>(Node.js + SQLite + Admin UI + OAuth 2.1)"]
+    L1["Linux / Raspberry Pi<br/>(systemd agent)"]
+    W1["Windows PC<br/>(PowerShell service agent)"]
+    A1["Android / Chroot<br/>(--no-systemd watchdog)"]
+
+    AI -->|"OAuth 2.1 / HTTPS"| GW
+    AI -.->|"Optional Google Sign-In"| OG
+    OG -.->|"Bearer + Delegation"| GW
+    L1 -->|"Outbound WSS"| GW
+    W1 -->|"Outbound WSS"| GW
+    A1 -->|"Outbound WSS"| GW
+```
+
+---
+
+## 🚀 Quick Start (Docker Compose)
 
 ### Prerequisites
-- A server with **Docker** and **Docker Compose**
-- A domain with **HTTPS** (reverse proxy like Nginx, Caddy, or Traefik) — HTTPS is required by MCP OAuth and WebSockets
+- **Docker** and **Docker Compose** on a Linux host/VPS
+- A **domain name with HTTPS** (reverse proxy such as Nginx, Caddy, or Traefik — HTTPS is required by MCP OAuth and WebSockets)
 
-### Step 1: Clone and Configure `.env`
+### 1. Clone the Repository & Create `.env`
+
 ```bash
 git clone https://github.com/sayanpramanik2012/MCP-Device-Control.git
 cd MCP-Device-Control
 cp .env.example .env
 ```
 
-Edit `.env` and set your own public domain(s):
+Edit `.env` with your own public domain:
+
 ```env
 RMCP_PUBLIC_URL=https://devices.yourdomain.com
 PUBLIC_DEVICE_URL=https://devices.yourdomain.com
@@ -46,83 +73,186 @@ PUBLIC_AUTH_ISSUER=https://devices.yourdomain.com/
 RMCP_DELEGATION_MODE=strict
 ```
 
-### Step 2: Start the Gateway
+### 2. Run with Docker Compose
 
-**Option A — Core Relay + Admin UI + Built-in OAuth 2.1 (Simplest):**
-```bash
-docker compose up -d --build
+The included [`docker-compose.yml`](docker-compose.yml) supports two deployment modes:
+
+```yaml
+services:
+  mcp-device-control:
+    build: .
+    container_name: mcp-device-control
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:18742:8765"
+    env_file:
+      - .env
+    volumes:
+      - mcp-device-control-data:/data
+
+  # Optional: Google Account OAuth proxy (--profile google-oauth)
+  oauth-gateway:
+    build: ./oauth-gateway
+    container_name: mcp-device-control-oauth-gateway
+    profiles: ["google-oauth"]
+    restart: unless-stopped
+    depends_on:
+      - mcp-device-control
+      - oauth-store
+    ports:
+      - "127.0.0.1:18744:18744"
+    env_file:
+      - .env
+    environment:
+      RELAY_MCP_URL: http://mcp-device-control:8765/mcp
+      REDIS_HOST: oauth-store
+      REDIS_PORT: "6379"
+
+  oauth-store:
+    image: redis:7-alpine
+    container_name: mcp-device-control-oauth-store
+    profiles: ["google-oauth"]
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - mcp-device-control-redis:/data
+
+volumes:
+  mcp-device-control-data:
+  mcp-device-control-redis:
 ```
-The gateway listens on `127.0.0.1:18742`.
 
-**Option B — With Google Account OAuth Proxy:**
-Fill in the Google OAuth section of `.env` (`PUBLIC_AUTH_URL`, `ALLOWED_GOOGLE_EMAIL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `JWT_SIGNING_KEY`, `STORAGE_ENCRYPTION_KEY`, `RELAY_CLIENT_KEY`), then run:
-```bash
-docker compose --profile google-oauth up -d --build
+- **Option A — Core Relay + Admin UI + Built-in OAuth 2.1 (Recommended for most setups):**
+  ```bash
+  docker compose up -d --build
+  ```
+- **Option B — Core Relay + Google Account OAuth Proxy + Redis:**
+  ```bash
+  docker compose --profile google-oauth up -d --build
+  ```
+
+### 3. Configure Your HTTPS Reverse Proxy
+
+Proxy your domain to `127.0.0.1:18742` with WebSocket upgrades enabled (example for **Nginx**):
+
+```nginx
+server {
+    listen 443 ssl http2;
+    server_name devices.yourdomain.com;
+
+    location / {
+        proxy_pass http://127.0.0.1:18742;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+}
 ```
-The Google OAuth MCP endpoint listens on `127.0.0.1:18744`.
 
-### Step 3: Put It Behind HTTPS (Reverse Proxy)
-Point your reverse proxy to the local container port(s) with WebSocket support enabled:
-- `https://devices.yourdomain.com` → `http://127.0.0.1:18742` (make sure `/device` upgrades WebSockets!)
-- *(Only if using Option B)* `https://auth.yourdomain.com` → `http://127.0.0.1:18744`
+> If using **Option B (Google OAuth)**, add a second HTTPS proxy block pointing `https://auth.yourdomain.com` → `http://127.0.0.1:18744`.
 
-### Step 4: Create Your Admin Token & Open the Website
-Generate your owner/admin token inside the container:
+### 4. Generate Your Admin Token & Open the Web UI
+
 ```bash
 docker exec mcp-device-control node gateway/admin.js --db /data/remote-mcp.db admin-token
 ```
-Open `https://devices.yourdomain.com/admin` in your browser and sign in with that token.
 
-### Step 5: Install & Pair Devices
-From the Admin UI (**Install and pair on your host**), copy the command for your platform—or run the installer directly:
-
-- **Linux (systemd — servers, Raspberry Pi, Ubuntu/Debian):**
-  ```bash
-  curl -fsSL https://devices.yourdomain.com/admin/install.sh | sh
-  ```
-- **Linux / Android chroot (no systemd — Termux/Debian chroot, containers):**
-  ```bash
-  curl -fsSL https://devices.yourdomain.com/admin/install.sh | sh -s -- --no-systemd --device-id my-phone
-  ```
-- **Windows (PowerShell as Administrator):**
-  ```powershell
-  irm https://devices.yourdomain.com/admin/install.ps1 | iex
-  ```
-
-> **Note on release bundles:** Prebuilt agent runtime archives (`.tar.gz` / `.zip` + `.sha256`) are not committed to Git history. Publish them via **GitHub Releases** (and set `MCP_DC_BASE_URL`) or place them into `/app/download/` on your gateway container.
-
-### Step 6: Connect Your AI Client
-In your MCP-compatible AI client, add a new remote MCP server:
-- **Option A (Built-in OAuth 2.1):** `https://devices.yourdomain.com/mcp`
-- **Option B (Google OAuth Proxy):** `https://auth.yourdomain.com/mcp`
-
-Complete the OAuth sign-in flow in your browser, and your enrolled devices will immediately appear as tools.
+Visit **`https://devices.yourdomain.com/admin`** and sign in with the generated token.
 
 ---
 
-## Environment Variables Reference
+## 💻 Installing Device Agents
 
-| Variable | Required | Description |
+Open **Install and pair on your host** in the Admin UI, or run the installer directly on any target machine:
+
+| Platform | Command |
+| :--- | :--- |
+| 🐧 **Linux (systemd)**<br/>Ubuntu, Debian, Raspberry Pi, Oracle Cloud | `curl -fsSL https://devices.yourdomain.com/admin/install.sh \| sh` |
+| 📱 **Android / Linux Chroot (`--no-systemd`)**<br/>Termux Debian chroot, containers, WSL | `curl -fsSL https://devices.yourdomain.com/admin/install.sh \| sh -s -- --no-systemd --device-id my-phone` |
+| 🪟 **Windows (PowerShell as Admin)**<br/>Windows 10 / 11 (`x64` & `ARM64`) | `irm https://devices.yourdomain.com/admin/install.ps1 \| iex` |
+
+> **Prebuilt release bundles:** Binary agent runtime archives (`.tar.gz` / `.zip` + `.sha256`) are intentionally kept out of Git history. Host them via **GitHub Releases** (and set `MCP_DC_BASE_URL`) or mount them into `/app/download/` on the gateway container.
+
+---
+
+## 🤖 Connecting AI Clients (OAuth)
+
+Add a remote MCP server in your AI client (Gemini, Claude, ChatGPT, MCP Inspector, etc.):
+
+### Mode 1: Built-In OAuth 2.1 (Single Container)
+- **MCP Server URL:** `https://devices.yourdomain.com/mcp`
+- Supports RFC 8414 / 9728 discovery metadata, RFC 7591 dynamic client registration, PKCE (`S256`), and rotating refresh tokens.
+- When prompted in the browser, approve the connection using your Admin Token.
+
+### Mode 2: Google Account OAuth Proxy (`--profile google-oauth`)
+- **MCP Server URL:** `https://auth.yourdomain.com/mcp`
+- Create a **Web Application** OAuth 2.0 Client in Google Cloud Console with redirect URI:
+  `https://auth.yourdomain.com/auth/callback`
+- Set `ALLOWED_GOOGLE_EMAIL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `JWT_SIGNING_KEY`, `STORAGE_ENCRYPTION_KEY`, and `RELAY_CLIENT_KEY` in `.env`.
+- Sign in with your allowlisted Google account when prompted by your AI client.
+
+---
+
+## ⚙️ Environment Variables
+
+### Core Gateway (Required)
+
+| Variable | Default / Example | Description |
 | :--- | :--- | :--- |
-| `RMCP_PUBLIC_URL` | Yes | Public HTTPS URL of the gateway (used for OAuth metadata & pairing). |
-| `PUBLIC_DEVICE_URL` | Yes | Public HTTPS URL where device agents enroll and connect. |
-| `PUBLIC_AUTH_ISSUER` | Yes | Expected OAuth issuer URL (with trailing `/`). |
-| `RMCP_DELEGATION_MODE` | No | `strict` (default) or `legacy`. |
-| `MCP_DC_BASE_URL` | No | Override download base URL for installer scripts (e.g., GitHub Releases URL). |
-| `PUBLIC_AUTH_URL` | Google OAuth only | Public HTTPS URL of `oauth-gateway` (no trailing `/`). |
-| `ALLOWED_GOOGLE_EMAIL` | Google OAuth only | Google account email allowed to authorize AI clients. |
-| `GOOGLE_CLIENT_ID` | Google OAuth only | Google Cloud OAuth 2.0 Web Client ID. |
-| `GOOGLE_CLIENT_SECRET` | Google OAuth only | Google Cloud OAuth 2.0 Web Client Secret. |
-| `JWT_SIGNING_KEY` | Google OAuth only | Random 32-byte hex secret for signing OAuth JWTs. |
-| `STORAGE_ENCRYPTION_KEY` | Google OAuth only | Fernet key for encrypting OAuth tokens in Redis. |
-| `RELAY_CLIENT_KEY` | Google OAuth only | Bearer token used by `oauth-gateway` to call the core relay. |
-| `RMCP_DELEGATING_PROXY_CLIENT_ID` | Google OAuth only | Client ID bound to the delegating OAuth proxy. |
+| `RMCP_PUBLIC_URL` | `https://devices.example.com` | Public HTTPS origin of the gateway (used for OAuth metadata & pairing). |
+| `PUBLIC_DEVICE_URL` | `https://devices.example.com` | Public HTTPS origin where device agents enroll and connect over WSS. |
+| `PUBLIC_AUTH_ISSUER` | `https://auth.example.com/` | Expected OAuth issuer URL (trailing `/` recommended). |
+| `RMCP_DELEGATION_MODE` | `strict` | Delegation enforcement mode (`strict` or `legacy`). |
+| `MCP_DC_BASE_URL` | *(optional)* | Custom download base URL for installer scripts (e.g., GitHub Releases). |
 
-## Security Model
-- **Outbound-only device connections:** Agents dial out over HTTPS/WSS—no inbound firewall ports required on client machines.
-- **Dedicated restricted service account:** On Linux, the agent runs under a dedicated non-root system user with bounded local policies.
-- **Bounded rotating local audit logs:** Every tool call is logged locally with automatic rotation (2 MiB / 8,192 records, 5 archives) plus aggregated gateway auditing.
-- **Private credentials never committed:** All secrets live in `.env` or container mounts, verified by CI on every pull request.
+### Optional Google OAuth Proxy (`--profile google-oauth`)
 
-## License
-Licensed under the [MIT License](LICENSE). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for third-party open-source attributions.
+| Variable | Example | Description |
+| :--- | :--- | :--- |
+| `PUBLIC_AUTH_URL` | `https://auth.example.com` | Public HTTPS URL of `oauth-gateway` (no trailing `/`). |
+| `ALLOWED_GOOGLE_EMAIL` | `you@example.com` | Google account email allowed to authorize AI clients. |
+| `GOOGLE_CLIENT_ID` | `...apps.googleusercontent.com` | Google Cloud OAuth 2.0 Client ID. |
+| `GOOGLE_CLIENT_SECRET` | `GOCSPX-...` | Google Cloud OAuth 2.0 Client Secret. |
+| `JWT_SIGNING_KEY` | `openssl rand -hex 32` | Random secret for signing OAuth JWTs. |
+| `STORAGE_ENCRYPTION_KEY` | `Fernet.generate_key()` | Fernet key encrypting OAuth session tokens in Redis. |
+| `RELAY_CLIENT_KEY` | *(generated token)* | Bearer token used by `oauth-gateway` to authenticate to the core relay. |
+| `RMCP_DELEGATING_PROXY_CLIENT_ID` | *(proxy client ID)* | Client ID bound to the delegating OAuth proxy. |
+
+---
+
+## 📁 Project Structure
+
+```text
+MCP-Device-Control/
+├── gateway/               # Node.js relay server, SQLite DB, OAuth 2.1, pairing & Admin UI
+│   └── ui/                # Web Admin dashboard (devices, installers, policies, audit logs)
+├── agent/                 # Managed device agent, policy engine & rotating local audit logger
+├── download/              # Linux systemd, Android/chroot (--no-systemd) & Windows installers
+├── oauth-gateway/         # Optional Python/FastMCP Google OAuth proxy + Dockerfile
+├── scripts/               # Governance & CI helper templates
+├── Dockerfile             # Portable Node 22 container image for the core gateway
+├── docker-compose.yml     # Core + optional Google OAuth Compose stack
+├── .env.example           # Documented environment variable template
+├── LICENSE                # MIT License
+└── THIRD_PARTY_NOTICES.md # Open-source dependency attributions
+```
+
+---
+
+## 🛡️ Security Model
+
+- **Outbound-only connections:** Managed devices never listen on public ports; all traffic flows over outbound HTTPS/WSS to your private gateway.
+- **Least-privilege execution:** Linux agents run under a dedicated restricted non-root system user with configurable path boundaries and elevation guards.
+- **Tamper-evident & bounded logging:** Local agent audit logs auto-rotate (`2 MiB` / `8,192` records, `5` archives) and surface in the Admin UI.
+- **Clean secret hygiene:** All credentials stay in `.env` or runtime mounts—never committed to Git.
+
+---
+
+## 📄 License & Attributions
+
+Released under the **[MIT License](LICENSE)** — Copyright © 2026 Sayan Pramanik.
+
+See **[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)** for third-party open-source license notices. MCP Device Control is an independent, self-hosted project and is not affiliated with or endorsed by any third-party MCP vendor.
