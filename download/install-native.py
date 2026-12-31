@@ -20,9 +20,9 @@ import subprocess
 import sys
 
 ACCOUNT = 'dc-agent'
-CONF = '/etc/desktop-control'
-APP = '/opt/desktop-control/releases'
-UNIT = '/etc/systemd/system/desktop-control-agent.service'
+CONF = '/etc/mcp-device-controller'
+APP = '/opt/mcp-device-controller/releases'
+UNIT = '/etc/systemd/system/mcp-device-controller-agent.service'
 STATE = CONF + '/installer-state.json'
 CREDENTIAL = CONF + '/credential.json'
 SNAP_TARGETS = [CONF + '/device.json', CONF + '/policy.json', UNIT, STATE]
@@ -119,7 +119,7 @@ class Installer:
         return self.root / absolute.lstrip('/')
 
     def check_destinations(self):
-        for target in [CONF, APP, '/etc/systemd/system', '/run/desktop-control-installer']:
+        for target in [CONF, APP, '/etc/systemd/system', '/run/mcp-device-controller-installer']:
             if not self.fixture:
                 secure_chain(self.p(target), 0)
             else:
@@ -240,16 +240,16 @@ class Installer:
         if self.fixture:
             if not (self.root / '.fixture-account').exists():
                 require(create,'Managed dedicated account missing; explicit repair required')
-                self.command(['/usr/sbin/useradd','--system','--user-group','--home-dir','/var/lib/desktop-control','--shell','/usr/sbin/nologin',ACCOUNT])
+                self.command(['/usr/sbin/useradd','--system','--user-group','--home-dir','/var/lib/mcp-device-controller','--shell','/usr/sbin/nologin',ACCOUNT])
                 (self.root / '.fixture-account').write_text(ACCOUNT)
             return
         try:
             user = pwd.getpwnam(ACCOUNT)
         except KeyError:
             require(create,'Managed dedicated account missing; explicit repair required')
-            self.command(['/usr/sbin/useradd','--system','--user-group','--home-dir','/var/lib/desktop-control','--shell','/usr/sbin/nologin',ACCOUNT])
+            self.command(['/usr/sbin/useradd','--system','--user-group','--home-dir','/var/lib/mcp-device-controller','--shell','/usr/sbin/nologin',ACCOUNT])
             user = pwd.getpwnam(ACCOUNT)
-        require(user.pw_uid != 0 and user.pw_dir == '/var/lib/desktop-control' and
+        require(user.pw_uid != 0 and user.pw_dir == '/var/lib/mcp-device-controller' and
                 user.pw_shell in ('/usr/sbin/nologin','/sbin/nologin') and
                 grp.getgrgid(user.pw_gid).gr_name == ACCOUNT and
                 set(os.getgrouplist(ACCOUNT,user.pw_gid)) == {user.pw_gid}, 'Dedicated account has unexpected identity/groups/home/shell')
@@ -296,7 +296,7 @@ class Installer:
         require(files[m['runtime_entry']]['mode']==0o755, 'Runtime must be executable')
         p = json.loads(bodies['policy.json'])
         require(isinstance(p,dict) and p.get('schema_version')==1 and p.get('replace_defaults') is False and
-                p.get('allow_custom_backends') is False and p.get('allowed_paths')==['/var/lib/desktop-control/workspace'],
+                p.get('allow_custom_backends') is False and p.get('allowed_paths')==['/var/lib/mcp-device-controller/workspace'],
                 'Policy v1 boundary requires defaults retained, custom backends off and dedicated workspace')
         return m,raw,bodies
 
@@ -335,8 +335,8 @@ class Installer:
     def enroll(self,base,m):
         if self.p(CREDENTIAL).exists():
             return json.loads(snapshot_file(self.p(CREDENTIAL),65536))
-        self.directory('/var/lib/desktop-control-enrollment',0o700,self.uid,self.gid)
-        staged=self.p('/var/lib/desktop-control-enrollment/device.json')
+        self.directory('/var/lib/mcp-device-controller-enrollment',0o700,self.uid,self.gid)
+        staged=self.p('/var/lib/mcp-device-controller-enrollment/device.json')
         if not staged.exists():
             if self.fixture:
                 self.command(['fixture-enrollment','NOT-GOOGLE',ACCOUNT])
@@ -344,12 +344,12 @@ class Installer:
                 # Simulated worker output, never a real pairing request or root write on production.
                 staged.write_bytes(encoded(cfg))
                 staged.chmod(0o600)
-                self.ownership('/var/lib/desktop-control-enrollment/device.json',self.uid,self.gid)
+                self.ownership('/var/lib/mcp-device-controller-enrollment/device.json',self.uid,self.gid)
             else:
                 # Bundled code runs only as the unprivileged worker, never as administrator.
-                self.command(['/usr/sbin/runuser','--user',ACCOUNT,'--','/usr/bin/env','-i','HOME=/var/lib/desktop-control',
+                self.command(['/usr/sbin/runuser','--user',ACCOUNT,'--','/usr/bin/env','-i','HOME=/var/lib/mcp-device-controller',
                               'PATH='+base+'/runtime/bin:/usr/bin:/bin',base+'/'+m['runtime_entry'],base+'/'+m['agent_entry'],
-                              'pair','--registry',REGISTRY_URL,'--config','/var/lib/desktop-control-enrollment/device.json'],interactive=True)
+                              'pair','--registry',REGISTRY_URL,'--config','/var/lib/mcp-device-controller-enrollment/device.json'],interactive=True)
         self.checkpoint('after-worker-enrollment')
         cfg=json.loads(snapshot_file(staged,65536))
         require(isinstance(cfg,dict) and cfg.get('gateway')==GATEWAY_WS_URL and
@@ -383,13 +383,13 @@ class Installer:
                 self.write(target,bytes.fromhex(record['data']),record['mode'],record['gid'])
         self.service('daemon-reload')
         if snapshot[UNIT] is not None:
-            self.service('enable','--now','desktop-control-agent.service')
-            self.service('is-active','--quiet','desktop-control-agent.service')
+            self.service('enable','--now','mcp-device-controller-agent.service')
+            self.service('is-active','--quiet','mcp-device-controller-agent.service')
 
     def begin(self):
         self.write(CONF+'/pending.json',encoded(self.capture()),0o600)
         if self.p(UNIT).exists():
-            self.service('stop','desktop-control-agent.service')
+            self.service('stop','mcp-device-controller-agent.service')
 
     def finish(self):
         pending=self.p(CONF+'/pending.json')
@@ -401,9 +401,9 @@ class Installer:
             self.account()
             snapshot=json.loads(snapshot_file(pending,8*1024*1024))
             if self.p(UNIT).exists():
-                self.service('stop','desktop-control-agent.service')
+                self.service('stop','mcp-device-controller-agent.service')
                 if snapshot[UNIT] is None:
-                    self.service('disable','desktop-control-agent.service')
+                    self.service('disable','mcp-device-controller-agent.service')
             self.restore(snapshot)
             self.finish()
 
@@ -446,7 +446,7 @@ class Installer:
             return
         self.account()
         self.begin()
-        self.service('disable','desktop-control-agent.service')
+        self.service('disable','mcp-device-controller-agent.service')
         if self.p(UNIT).exists():
             self.p(UNIT).unlink()
         self.service('daemon-reload')
@@ -458,7 +458,7 @@ class Installer:
         m,raw,bodies=self.bundle()
         marker=self.p(CONF+'/managed.json')
         if not marker.exists():
-            require(not any(self.p(p).exists() for p in [CONF,UNIT,APP,'/var/lib/desktop-control','/var/lib/desktop-control-enrollment']),'Unmanaged installation target exists; explicit migration required')
+            require(not any(self.p(p).exists() for p in [CONF,UNIT,APP,'/var/lib/mcp-device-controller','/var/lib/mcp-device-controller-enrollment']),'Unmanaged installation target exists; explicit migration required')
         else:
             require(snapshot_file(marker,128)==b'{"installer_format":1}\n','Unmanaged or incompatible installation marker')
         old=None
@@ -478,11 +478,11 @@ class Installer:
         if not marker.exists():
             self.write(CONF+'/managed.json',b'{"installer_format":1}\n',0o600)
         self.directory(APP)
-        self.directory('/var/lib/desktop-control',0o700,self.uid,self.gid)
+        self.directory('/var/lib/mcp-device-controller',0o700,self.uid,self.gid)
         if self.fixture:
-            self.directory('/var/lib/desktop-control/workspace',0o700,self.uid,self.gid)
+            self.directory('/var/lib/mcp-device-controller/workspace',0o700,self.uid,self.gid)
         else:
-            self.command(['/usr/sbin/runuser','--user',ACCOUNT,'--','/usr/bin/mkdir','-p','/var/lib/desktop-control/workspace'])
+            self.command(['/usr/sbin/runuser','--user',ACCOUNT,'--','/usr/bin/mkdir','-p','/var/lib/mcp-device-controller/workspace'])
         base=self.release(m,raw,bodies)
         self.verify_runtime(base,m)
         self.begin()
@@ -493,18 +493,18 @@ class Installer:
         self.write(CONF+'/policy.json',bodies['policy.json'],0o640,self.gid)
         self.checkpoint('after-config')
         unit='\n'.join(['[Unit]','Description=MCP Device Controller dedicated native worker','After=network-online.target','Wants=network-online.target','','[Service]',
-                        'User=dc-agent','Group=dc-agent','WorkingDirectory=/var/lib/desktop-control','Environment=HOME=/var/lib/desktop-control',
+                        'User=dc-agent','Group=dc-agent','WorkingDirectory=/var/lib/mcp-device-controller','Environment=HOME=/var/lib/mcp-device-controller',
                         'Environment=PATH='+base+'/runtime/bin:/usr/bin:/bin',
-                        'ExecStart='+base+'/'+m['runtime_entry']+' '+base+'/'+m['agent_entry']+' --config /etc/desktop-control/device.json --policy /etc/desktop-control/policy.json',
-                        'StateDirectory=desktop-control','StateDirectoryMode=0700','UMask=0077','NoNewPrivileges=yes','CapabilityBoundingSet=',
+                        'ExecStart='+base+'/'+m['runtime_entry']+' '+base+'/'+m['agent_entry']+' --config /etc/mcp-device-controller/device.json --policy /etc/mcp-device-controller/policy.json',
+                        'StateDirectory=mcp-device-controller','StateDirectoryMode=0700','UMask=0077','NoNewPrivileges=yes','CapabilityBoundingSet=',
                         'AmbientCapabilities=','ProtectSystem=strict','ProtectHome=yes','PrivateTmp=yes','RestrictSUIDSGID=yes',
-                        'ReadOnlyPaths=/opt/desktop-control /etc/desktop-control','ReadWritePaths=/var/lib/desktop-control',
+                        'ReadOnlyPaths=/opt/mcp-device-controller /etc/mcp-device-controller','ReadWritePaths=/var/lib/mcp-device-controller',
                         'Restart=on-failure','RestartSec=5','','[Install]','WantedBy=multi-user.target',''])
         self.write(UNIT,unit.encode())
         self.checkpoint('after-unit')
         self.service('daemon-reload')
-        self.service('enable','--now','desktop-control-agent.service')
-        self.service('is-active','--quiet','desktop-control-agent.service')
+        self.service('enable','--now','mcp-device-controller-agent.service')
+        self.service('is-active','--quiet','mcp-device-controller-agent.service')
         self.checkpoint('after-service')
         self.write(STATE,encoded({'release':m['release'],'manifest_sha256':self.args.manifest_sha256,'installed':True}),0o600)
         self.checkpoint('after-state')
@@ -515,8 +515,8 @@ class Installer:
 
     def run(self):
         # Serialize all lifecycle actions before any production mutation.
-        self.directory('/run/desktop-control-installer',0o700)
-        lock=self.p('/run/desktop-control-installer/lock')
+        self.directory('/run/mcp-device-controller-installer',0o700)
+        lock=self.p('/run/mcp-device-controller-installer/lock')
         fd=os.open(lock,os.O_WRONLY|os.O_CREAT|os.O_NOFOLLOW,0o600)
         try:
             fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)

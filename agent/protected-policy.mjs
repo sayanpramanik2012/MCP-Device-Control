@@ -8,9 +8,9 @@ export function assertProtectedStat(st, kind) {
 
 function readProtectedWindowsPolicy(file) {
   if (typeof file !== 'string' || !path.isAbsolute(file) || path.normalize(file) !== file) throw new Error('INVALID_POLICY_PATH');
-  const programData = path.resolve(process.env.ProgramData || 'C:\\ProgramData', 'DesktopControl').toLowerCase();
+  const programDataRoots = ['MCPDeviceController', 'DesktopControl'].map((d) => path.resolve(process.env.ProgramData || 'C:\\ProgramData', d).toLowerCase());
   const resolved = path.resolve(file).toLowerCase();
-  if (!resolved.startsWith(programData + path.sep)) throw new Error('UNPROTECTED_POLICY_PATH');
+  if (!programDataRoots.some((root) => resolved.startsWith(root + path.sep))) throw new Error('UNPROTECTED_POLICY_PATH');
   const st = fs.lstatSync(file);
   if (!st.isFile() || st.isSymbolicLink()) throw new Error('UNPROTECTED_POLICY_PATH');
   if (st.size > 65536) throw new Error('POLICY_TOO_LARGE');

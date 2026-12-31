@@ -1444,7 +1444,7 @@ function buildConnectGuidePanel(defaultOpen) {
         'Reload MCP servers and complete the Google OAuth prompt in your browser.',
         'Return here and enable the connection toggle above.',
       ],
-      snippet: JSON.stringify({ mcpServers: { 'desktop-control': { url: mcpUrl } } }, null, 2),
+      snippet: JSON.stringify({ mcpServers: { 'mcp-device-controller': { url: mcpUrl } } }, null, 2),
     },
   };
   const activeGuide = platformGuides[guidePlatform] || platformGuides.chatgpt;
@@ -1581,7 +1581,7 @@ async function renderPairing(current = drawId) {
     osBody = h('div', { class: 'stack-sm' },
       h('p', { class: 'meta-line' }, 'Rooted Android / Debian chroot (e.g. LineageOS + Debian) & non-systemd containers · Uses a lightweight watchdog launcher.'),
       h('div', { class: 'code-block' }, h('code', {}, chrootCmd), makeCopyBtn(chrootCmd)),
-      h('p', { class: 'help' }, 'Auto-detects when ', h('code', {}, 'systemd'), ' is missing and installs ', h('code', {}, '/opt/desktop-control/start-agent.sh'), ', ', h('code', {}, 'stop-agent.sh'), ' (add ', h('code', {}, 'start-agent.sh'), ' to your boot script), and logs to ', h('code', {}, '/var/log/desktop-control-agent.log'), '. Replace ', h('code', {}, '<device-name>'), ' before running.'));
+      h('p', { class: 'help' }, 'Auto-detects when ', h('code', {}, 'systemd'), ' is missing and installs ', h('code', {}, '/opt/mcp-device-controller/start-agent.sh'), ', ', h('code', {}, 'stop-agent.sh'), ' (add ', h('code', {}, 'start-agent.sh'), ' to your boot script), and logs to ', h('code', {}, '/var/log/mcp-device-controller-agent.log'), '. Replace ', h('code', {}, '<device-name>'), ' before running.'));
   } else if (installOs === 'macos') {
     osBody = h('div', { class: 'notice' },
       svgIcon('info'),
