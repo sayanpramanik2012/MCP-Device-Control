@@ -17,7 +17,7 @@ import { exact, principalKey, principalId } from '../agent/trusted-context.mjs';
 
 const VERSION = '0.2.0-completion.2';
 const PROTOCOL_VERSION = 1;
-const MCP_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
+const MCP_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 const MAX_BODY = 4 * 1024 * 1024;
 
 
@@ -421,7 +421,7 @@ async function handleMcp(req, res) {
       result: {
         protocolVersion: MCP_VERSIONS.includes(asked) ? asked : MCP_VERSIONS[0],
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: 'remote-mcp-gateway', version: VERSION },
+        serverInfo: { name: 'mcp-device-control', title: 'MCP Device Control', version: VERSION, icons: [{ src: `${cfg.publicUrl.replace(/\/+$/, '')}/icon.png`, mimeType: 'image/png', sizes: ['256x256'] }, { src: `${cfg.publicUrl.replace(/\/+$/, '')}/favicon.svg`, mimeType: 'image/svg+xml', sizes: ['any'] }] },
       },
     }, { 'mcp-session-id': session_id });
   }

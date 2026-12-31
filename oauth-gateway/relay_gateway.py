@@ -36,7 +36,43 @@ auth = CanonicalGoogleProvider(
         fernet=Fernet(os.environ["STORAGE_ENCRYPTION_KEY"]),
     ),
 )
-mcp = FastMCP(name="Private Desktop Control Relay", auth=auth, middleware=[AuthMiddleware(auth=authorize)])
+_public_auth_url = os.environ.get("PUBLIC_AUTH_URL", "https://auth.example.com").rstrip("/")
+_assets_dir = Path(__file__).resolve().parent / "assets"
+_mcp_icons = []
+try:
+    from mcp.types import Icon
+    _mcp_icons = [
+        Icon(src=f"{_public_auth_url}/icon.png", mimeType="image/png", sizes=["256x256"]),
+        Icon(src=f"{_public_auth_url}/favicon.svg", mimeType="image/svg+xml", sizes=["any"]),
+    ]
+except Exception:
+    _mcp_icons = []
+
+try:
+    mcp = FastMCP(name="MCP Device Control", auth=auth, icons=_mcp_icons or None, middleware=[AuthMiddleware(auth=authorize)])
+except TypeError:
+    mcp = FastMCP(name="MCP Device Control", auth=auth, middleware=[AuthMiddleware(auth=authorize)])
+
+try:
+    from starlette.responses import FileResponse
+
+    @mcp.custom_route("/icon.png", methods=["GET"])
+    async def serve_icon_png(request):
+        return FileResponse(_assets_dir / "icon.png", media_type="image/png", headers={"Cache-Control": "public, max-age=86400"})
+
+    @mcp.custom_route("/apple-touch-icon.png", methods=["GET"])
+    async def serve_apple_icon(request):
+        return FileResponse(_assets_dir / "icon.png", media_type="image/png", headers={"Cache-Control": "public, max-age=86400"})
+
+    @mcp.custom_route("/favicon.ico", methods=["GET"])
+    async def serve_favicon_ico(request):
+        return FileResponse(_assets_dir / "favicon.ico", media_type="image/x-icon", headers={"Cache-Control": "public, max-age=86400"})
+
+    @mcp.custom_route("/favicon.svg", methods=["GET"])
+    async def serve_favicon_svg(request):
+        return FileResponse(_assets_dir / "favicon.svg", media_type="image/svg+xml", headers={"Cache-Control": "public, max-age=86400"})
+except Exception:
+    pass
 
 async def relay(tool, arguments):
     # Capture the authenticated external request before opening the inner client.

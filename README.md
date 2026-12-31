@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="gateway/ui/icon.png" alt="MCP Device Control" width="64" height="64" />
+
 # MCP Device Control
 
 **Self-hosted multi-device MCP fleet & security control plane.**  

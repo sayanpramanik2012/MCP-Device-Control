@@ -17,6 +17,7 @@ const ASSETS = {
   '/admin/app.js': ['app.js', 'text/javascript; charset=utf-8'],
   '/admin/style.css': ['style.css', 'text/css; charset=utf-8'],
   '/admin/favicon.svg': ['favicon.svg', 'image/svg+xml; charset=utf-8'],
+  '/admin/icon.png': ['icon.png', 'image/png'],
   '/admin/progress.html': ['progress.html', 'text/html; charset=utf-8'],
   '/admin/progress.js': ['progress.js', 'text/javascript; charset=utf-8'],
 };
@@ -331,9 +332,16 @@ export function createWeb({ db, publicUrl, log, devices, listDevices, revokeDevi
   return {
     async handle(req, res, url) {
       const p = url.pathname;
-      if (p === '/favicon.ico' && req.method === 'GET') {
-        res.writeHead(200, { ...baseHeaders(), 'content-type': 'image/svg+xml; charset=utf-8', 'cache-control': 'public, max-age=86400' });
-        res.end(fs.readFileSync(path.join(UI_DIR, 'favicon.svg')));
+      if (req.method === 'GET' && (p === '/favicon.ico' || p === '/favicon.svg' || p === '/icon.png' || p === '/apple-touch-icon.png')) {
+        const map = {
+          '/favicon.ico': ['favicon.ico', 'image/x-icon'],
+          '/favicon.svg': ['favicon.svg', 'image/svg+xml; charset=utf-8'],
+          '/icon.png': ['icon.png', 'image/png'],
+          '/apple-touch-icon.png': ['icon.png', 'image/png'],
+        };
+        const [fname, mime] = map[p];
+        res.writeHead(200, { ...baseHeaders(), 'content-type': mime, 'cache-control': 'public, max-age=86400' });
+        res.end(fs.readFileSync(path.join(UI_DIR, fname)));
         return true;
       }
       if (!p.startsWith('/admin')) return false;
