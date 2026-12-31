@@ -1,0 +1,43 @@
+name: ✨ Feature Request
+description: Suggest an improvement or new capability for MCP Device Control
+title: "[Feature]: "
+labels: ["enhancement", "triage"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Target Component
+      options:
+        - Gateway / Relay Server (gateway/)
+        - Web Admin UI (gateway/ui/)
+        - Managed Device Agent (agent/)
+        - Installer Scripts (download/)
+        - Google OAuth Proxy (oauth-gateway/)
+        - Docker / Deployment
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement
+      description: What problem or limitation are you running into?
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed Solution
+      description: Describe how you would like this to work.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: Any workarounds or alternative designs you considered (optional).
+    validations:
+      required: false

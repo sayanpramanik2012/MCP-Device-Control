@@ -1,0 +1,97 @@
+name: 🐛 Bug Report
+description: Report a reproducible bug in MCP Device Control
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug! Please fill in every required field so we can reproduce and fix it quickly.
+        **Do NOT post security vulnerabilities here** — use Private Vulnerability Reporting instead.
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      description: Which part of MCP Device Control is affected?
+      options:
+        - Gateway / Relay Server (gateway/)
+        - Web Admin UI (gateway/ui/)
+        - Managed Device Agent (agent/)
+        - Installer Scripts (download/)
+        - Google OAuth Proxy (oauth-gateway/)
+        - Docker / Deployment
+        - Documentation / README
+    validations:
+      required: true
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform / OS
+      description: Where did this issue happen?
+      options:
+        - Linux x64 (systemd)
+        - Linux ARM64 / Raspberry Pi (systemd)
+        - Android / Linux Chroot (--no-systemd)
+        - Windows x64 / ARM64
+        - Docker / Server Container
+        - Browser (Admin UI / OAuth)
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version or Commit SHA
+      description: Output of `git rev-parse --short HEAD` or the release version you are running.
+      placeholder: "e.g., v0.2.0 / ffa2495"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: A clear, concise description of the bug.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: Exact commands or UI clicks needed to trigger the issue.
+      placeholder: |
+        1. Run '...'
+        2. Click '...'
+        3. See error '...'
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs. Actual Behavior
+      description: What you expected to happen, and what actually happened instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant Logs / Error Output (Sanitized)
+      description: Paste any terminal or container logs. Strip all tokens, secrets, emails, and private domains.
+      render: shell
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Pre-submission Checklist
+      options:
+        - label: I have stripped all tokens, passwords, private domains, and personal data from my report.
+          required: true
+        - label: I searched existing open/closed issues to confirm this is not a duplicate.
+          required: true
