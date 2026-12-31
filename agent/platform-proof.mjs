@@ -1,7 +1,7 @@
 import fs from'node:fs';import path from'node:path';import{readProtectedPolicy,assertProtectedStat}from'./protected-policy.mjs';
 function need(ok){if(!ok)throw Error('DEDICATED_LINUX_ACCOUNT_REQUIRED');}
 export function checkLinuxIdentity({uid,euid,gid,egid,groups,user,group,status,allowElevation=false}){
- need(uid>0&&uid===euid&&gid>0&&gid===egid&&user?.name==='dc-agent'&&user.uid===uid&&user.gid===gid&&user.home==='/var/lib/desktop-control'&&['/usr/sbin/nologin','/sbin/nologin'].includes(user.shell)&&group?.name==='dc-agent'&&group.gid===gid&&groups.every(g=>g===gid)&&group.members.every(n=>n==='dc-agent'));
+ need(uid>0&&uid===euid&&gid>0&&gid===egid&&user?.name==='dc-agent'&&user.uid===uid&&user.gid===gid&&['/var/lib/mcp-device-controller','/var/lib/desktop-control'].includes(user.home)&&['/usr/sbin/nologin','/sbin/nologin'].includes(user.shell)&&group?.name==='dc-agent'&&group.gid===gid&&groups.every(g=>g===gid)&&group.members.every(n=>n==='dc-agent'));
  const st=Object.fromEntries(status.trim().split('\n').map(line=>{const i=line.indexOf(':');return[line.slice(0,i),line.slice(i+1).trim()];}));
  if(!allowElevation)need(st.NoNewPrivs==='1');
  for(const field of (allowElevation?['CapInh','CapPrm','CapEff','CapAmb']:['CapInh','CapPrm','CapEff','CapBnd','CapAmb']))need(/^0+$/.test(st[field]??''));
@@ -11,10 +11,10 @@ export function checkLinuxIdentity({uid,euid,gid,egid,groups,user,group,status,a
 function verifyWindowsPlatform({configPath,policyPath,codePath}){
  readProtectedPolicy(configPath);
  readProtectedPolicy(policyPath);
- const progFiles=path.resolve(process.env.ProgramFiles||'C:\\Program Files','DesktopControl').toLowerCase();
+ const progRoots=['MCPDeviceController','DesktopControl'].map(d=>path.resolve(process.env.ProgramFiles||'C:\\Program Files',d).toLowerCase());
  const execResolved=path.resolve(process.execPath).toLowerCase();
  const codeResolved=path.resolve(codePath,'..').toLowerCase();
- if(!execResolved.startsWith(progFiles+path.sep)||!codeResolved.startsWith(progFiles+path.sep))throw Error('UNPROTECTED_WINDOWS_INSTALL');
+ if(!progRoots.some(r=>execResolved.startsWith(r+path.sep))||!progRoots.some(r=>codeResolved.startsWith(r+path.sep)))throw Error('UNPROTECTED_WINDOWS_INSTALL');
  if(fs.lstatSync(process.execPath).isSymbolicLink()||fs.lstatSync(path.resolve(codePath,'..')).isSymbolicLink())throw Error('UNPROTECTED_WINDOWS_INSTALL');
  return Object.freeze({verified:true,platform:'win32',dedicated_account:true,non_admin:true,protected_policy:true,protected_code:true});
 }

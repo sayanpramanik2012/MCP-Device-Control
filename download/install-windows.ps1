@@ -17,19 +17,19 @@ $platform = if ($rawArch -match 'ARM64') { 'win32-arm64' } else { 'win32-x64' }
 $version = '0.2.0-completion.2'
 $baseUrl = if ($env:MCP_DC_BASE_URL) { $env:MCP_DC_BASE_URL } else { "https://devices.example.com/admin/releases/$version" }
 $archive = "desktopcontrol-$version-$platform.zip"
-$installRoot = Join-Path $env:ProgramFiles 'DesktopControl'
+$installRoot = Join-Path $env:ProgramFiles 'MCPDeviceController'
 $releaseDir = Join-Path $installRoot "releases\$version"
-$dataDir = Join-Path $env:ProgramData 'DesktopControl'
+$dataDir = Join-Path $env:ProgramData 'MCPDeviceController'
 $auditDir = Join-Path $dataDir 'audit'
 $homeDir = Join-Path $dataDir 'home'
 $configPath = Join-Path $dataDir 'config.json'
 $policyPath = Join-Path $dataDir 'policy.json'
-$taskName = 'DesktopControlAgent'
+$taskName = 'MCPDeviceControllerAgent'
 
 Write-Host "MCP Device Controller $version ($platform)" -ForegroundColor Cyan
 
 # 3. Download and verify SHA-256
-$tmpDir = Join-Path $env:TEMP ("desktopcontrol-install-" + [Guid]::NewGuid().ToString('N').Substring(0, 8))
+$tmpDir = Join-Path $env:TEMP ("mcp-device-controller-install-" + [Guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory -Path $tmpDir -Force | Out-Null
 try {
     $zipPath = Join-Path $tmpDir $archive
@@ -47,7 +47,7 @@ try {
     }
     Write-Host "SHA-256 verified." -ForegroundColor Green
 
-    # 4. Stop any previous DesktopControlAgent task/process before extracting
+    # 4. Stop any previous MCPDeviceControllerAgent task/process before extracting
     $existingTask = Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
     if ($existingTask) {
         Write-Host "Stopping existing $taskName task..."
