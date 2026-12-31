@@ -1,5 +1,5 @@
 name: 🐛 Bug Report
-description: Report a reproducible bug in MCP Device Control
+description: Report a reproducible bug in MCP Device Controller
 title: "[Bug]: "
 labels: ["bug", "triage"]
 body:
@@ -13,7 +13,7 @@ body:
     id: component
     attributes:
       label: Component
-      description: Which part of MCP Device Control is affected?
+      description: Which part of MCP Device Controller is affected?
       options:
         - Gateway / Relay Server (gateway/)
         - Web Admin UI (gateway/ui/)

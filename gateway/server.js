@@ -421,7 +421,7 @@ async function handleMcp(req, res) {
       result: {
         protocolVersion: MCP_VERSIONS.includes(asked) ? asked : MCP_VERSIONS[0],
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: 'mcp-device-control', title: 'MCP Device Control', version: VERSION, icons: [{ src: `${cfg.publicUrl.replace(/\/+$/, '')}/icon.png`, mimeType: 'image/png', sizes: ['256x256'] }, { src: `${cfg.publicUrl.replace(/\/+$/, '')}/favicon.svg`, mimeType: 'image/svg+xml', sizes: ['any'] }] },
+        serverInfo: { name: 'mcp-device-controller', title: 'MCP Device Controller', version: VERSION, icons: [{ src: `${cfg.publicUrl.replace(/\/+$/, '')}/icon.png`, mimeType: 'image/png', sizes: ['256x256'] }, { src: `${cfg.publicUrl.replace(/\/+$/, '')}/favicon.svg`, mimeType: 'image/svg+xml', sizes: ['any'] }] },
       },
     }, { 'mcp-session-id': session_id });
   }

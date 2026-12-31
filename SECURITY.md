@@ -1,13 +1,13 @@
 # Security Policy
 
-Because **MCP Device Control** manages remote devices and executes commands, we take security reports seriously.
+Because **MCP Device Controller** manages remote devices and executes commands, we take security reports seriously.
 
 ## Reporting a Vulnerability
 
 **Please do NOT open a public GitHub Issue for security vulnerabilities.**
 
 Instead, report vulnerabilities privately using GitHub's Private Vulnerability Reporting:
-- 👉 [Open a Private Security Advisory](https://github.com/sayanpramanik2012/MCP-Device-Control/security/advisories/new)
+- 👉 [Open a Private Security Advisory](https://github.com/sayanpramanik2012/MCP-Device-Controller/security/advisories/new)
 
 Please include:
 - Affected component (`gateway/`, `agent/`, `oauth-gateway/`, or `download/`)

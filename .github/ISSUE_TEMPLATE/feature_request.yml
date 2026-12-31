@@ -1,5 +1,5 @@
 name: ✨ Feature Request
-description: Suggest an improvement or new capability for MCP Device Control
+description: Suggest an improvement or new capability for MCP Device Controller
 title: "[Feature]: "
 labels: ["enhancement", "triage"]
 body:

@@ -26,7 +26,7 @@ $configPath = Join-Path $dataDir 'config.json'
 $policyPath = Join-Path $dataDir 'policy.json'
 $taskName = 'DesktopControlAgent'
 
-Write-Host "Desktop Control $version ($platform)" -ForegroundColor Cyan
+Write-Host "MCP Device Controller $version ($platform)" -ForegroundColor Cyan
 
 # 3. Download and verify SHA-256
 $tmpDir = Join-Path $env:TEMP ("desktopcontrol-install-" + [Guid]::NewGuid().ToString('N').Substring(0, 8))
@@ -172,7 +172,7 @@ try {
         -RestartInterval (New-TimeSpan -Minutes 1) `
         -MultipleInstances IgnoreNew
 
-    Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Principal $principalTask -Settings $settings -Description 'Desktop Control native device agent' -Force | Out-Null
+    Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Principal $principalTask -Settings $settings -Description 'MCP Device Controller native device agent' -Force | Out-Null
     Start-ScheduledTask -TaskName $taskName
     Start-Sleep -Seconds 4
 
@@ -181,9 +181,9 @@ try {
 
     if ($running) {
         Write-Host ""
-        Write-Host "Desktop Control agent is installed and running!" -ForegroundColor Green
+        Write-Host "MCP Device Controller agent is installed and running!" -ForegroundColor Green
         Write-Host "Device: $deviceName ($deviceId) | Auto-starts on boot as SYSTEM." -ForegroundColor Green
-        Write-Host "Manage access level (Standard / Full Access) in the Desktop Control UI." -ForegroundColor Cyan
+        Write-Host "Manage access level (Standard / Full Access) in the MCP Device Controller UI." -ForegroundColor Cyan
     } else {
         Write-Host "WARNING: Scheduled task registered, but agent process was not detected yet." -ForegroundColor Yellow
         if (Test-Path $logPath) {

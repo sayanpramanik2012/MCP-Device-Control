@@ -189,7 +189,7 @@ export async function pair(args) {
   const challenge = b64url(crypto.createHash('sha256').update(verifier).digest());
   const redirectUri = REDIRECT_URI;
   const dcr = await postJson(authBase + '/register', {
-    client_name: ('Desktop Control device ' + deviceId.slice(0, 28) + ' | code ' + code).slice(0, 80),
+    client_name: ('MCP Device Controller device ' + deviceId.slice(0, 28) + ' | code ' + code).slice(0, 80),
     redirect_uris: [redirectUri],
     grant_types: ['authorization_code'],
     response_types: ['code'],

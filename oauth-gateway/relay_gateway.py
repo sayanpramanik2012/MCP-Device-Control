@@ -60,9 +60,9 @@ except Exception:
     _mcp_icons = []
 
 try:
-    mcp = FastMCP(name="MCP Device Control", auth=auth, icons=_mcp_icons or None, middleware=[AuthMiddleware(auth=authorize)])
+    mcp = FastMCP(name="MCP Device Controller", auth=auth, icons=_mcp_icons or None, middleware=[AuthMiddleware(auth=authorize)])
 except TypeError:
-    mcp = FastMCP(name="MCP Device Control", auth=auth, middleware=[AuthMiddleware(auth=authorize)])
+    mcp = FastMCP(name="MCP Device Controller", auth=auth, middleware=[AuthMiddleware(auth=authorize)])
 
 try:
     from starlette.responses import FileResponse
@@ -92,7 +92,7 @@ async def relay(tool, arguments):
     mode = os.environ.get("RMCP_DELEGATION_MODE", "strict")
     key = (os.environ.get("RELAY_CLIENT_KEY") or Path(os.environ.get("RELAY_KEY_FILE", "/run/desktopcontrol-relay-key")).read_text()).strip()
     transport = StreamableHttpTransport(
-        os.environ.get("RELAY_MCP_URL", "http://mcp-device-control:8765/mcp"), headers={"Authorization": "Bearer " + key}
+        os.environ.get("RELAY_MCP_URL", "http://mcp-device-controller:8765/mcp"), headers={"Authorization": "Bearer " + key}
     )
     async with Client(transport, timeout=15) as conn:
         response = await forward_authorized(conn, tool, arguments, token, mode)

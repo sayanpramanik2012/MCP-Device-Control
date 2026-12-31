@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
   - name: 🔒 Report a Security Vulnerability (Private)
-    url: https://github.com/sayanpramanik2012/MCP-Device-Control/security/advisories/new
+    url: https://github.com/sayanpramanik2012/MCP-Device-Controller/security/advisories/new
     about: Never open a public issue for security bugs. Report them privately here.

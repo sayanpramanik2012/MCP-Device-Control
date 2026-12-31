@@ -1,5 +1,5 @@
 {
-  "name": "mcp-device-control-agent",
+  "name": "mcp-device-controller-agent",
   "version": "0.2.0",
   "private": true,
   "type": "module",

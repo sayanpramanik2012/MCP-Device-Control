@@ -1,15 +1,15 @@
 <div align="center">
 
-<img src="gateway/ui/icon.png" alt="MCP Device Control" width="64" height="64" />
+<img src="gateway/ui/icon.png" alt="MCP Device Controller" width="64" height="64" />
 
-# MCP Device Control
+# MCP Device Controller
 
 **Self-hosted multi-device MCP fleet & security control plane.**  
 Connect your Linux servers, Raspberry Pis, Windows PCs, and Android Linux chroots to a single private gateway and manage them securely from any MCP-compatible AI client.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-22%2B-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
-[![Docker Hub](https://img.shields.io/badge/Docker%20Hub-amd64%20%7C%20arm64-2496ED?logo=docker&logoColor=white)](https://hub.docker.com/r/sayanpramanik/mcp-device-control)
+[![Docker Hub](https://img.shields.io/badge/Docker%20Hub-amd64%20%7C%20arm64-2496ED?logo=docker&logoColor=white)](https://hub.docker.com/r/sayanpramanik/mcp-device-controller)
 [![MCP](https://img.shields.io/badge/Protocol-MCP%20%2F%20OAuth%202.1-6366F1)](#connecting-ai-clients-oauth)
 [![Platforms](https://img.shields.io/badge/Platforms-Linux%20%7C%20Windows%20%7C%20Android%20Chroot-111827)](#installing-device-agents)
 
@@ -37,7 +37,7 @@ Connect your Linux servers, Raspberry Pis, Windows PCs, and Android Linux chroot
 flowchart LR
     AI["AI Clients<br/>(Gemini, Claude, ChatGPT, MCP Inspector)"]
     OG["Optional Google OAuth Proxy<br/>(oauth-gateway + Redis)"]
-    GW["MCP Device Control Gateway<br/>(Node.js + SQLite + Admin UI + OAuth 2.1)"]
+    GW["MCP Device Controller Gateway<br/>(Node.js + SQLite + Admin UI + OAuth 2.1)"]
     L1["Linux / Raspberry Pi<br/>(systemd agent)"]
     W1["Windows PC<br/>(PowerShell service agent)"]
     A1["Android / Chroot<br/>(--no-systemd watchdog)"]
@@ -70,9 +70,9 @@ Pre-built multi-architecture images (`linux/amd64` and `linux/arm64`) are publis
 
 1. **Download `docker-compose.yml` and `.env.example`:**
    ```bash
-   mkdir -p mcp-device-control && cd mcp-device-control
-   curl -fsSLO https://raw.githubusercontent.com/sayanpramanik2012/MCP-Device-Control/main/docker-compose.yml
-   curl -fsSLO https://raw.githubusercontent.com/sayanpramanik2012/MCP-Device-Control/main/.env.example
+   mkdir -p mcp-device-controller && cd mcp-device-controller
+   curl -fsSLO https://raw.githubusercontent.com/sayanpramanik2012/MCP-Device-Controller/main/docker-compose.yml
+   curl -fsSLO https://raw.githubusercontent.com/sayanpramanik2012/MCP-Device-Controller/main/.env.example
    cp .env.example .env
    ```
    Set your public domain in `.env`:
@@ -86,16 +86,16 @@ Pre-built multi-architecture images (`linux/amd64` and `linux/arm64`) are publis
 2. **Start with Docker Compose** (pulls pre-built images from [`docker-compose.yml`](docker-compose.yml)):
    ```yaml
    services:
-     mcp-device-control:
-       image: sayanpramanik/mcp-device-control:latest
-       container_name: mcp-device-control
+     mcp-device-controller:
+       image: sayanpramanik/mcp-device-controller:latest
+       container_name: mcp-device-controller
        restart: unless-stopped
        ports:
          - "127.0.0.1:18742:8765"
        env_file:
          - .env
        volumes:
-         - mcp-device-control-data:/data
+         - mcp-device-controller-data:/data
    ```
    - **Core gateway + Admin UI + Built-in OAuth 2.1:**
      ```bash
@@ -112,7 +112,7 @@ Pre-built multi-architecture images (`linux/amd64` and `linux/arm64`) are publis
 
 3. **Generate your Admin Token and open the Web UI:**
    ```bash
-   docker exec mcp-device-control node gateway/admin.js --db /data/remote-mcp.db admin-token
+   docker exec mcp-device-controller node gateway/admin.js --db /data/remote-mcp.db admin-token
    ```
    Open `https://devices.yourdomain.com/admin` and sign in with that token.
 
@@ -122,8 +122,8 @@ Pre-built multi-architecture images (`linux/amd64` and `linux/arm64`) are publis
 
 1. **Install Node.js `>= 22.13`** and clone the repo:
    ```bash
-   git clone https://github.com/sayanpramanik2012/MCP-Device-Control.git /opt/mcp-device-control
-   cd /opt/mcp-device-control
+   git clone https://github.com/sayanpramanik2012/MCP-Device-Controller.git /opt/mcp-device-controller
+   cd /opt/mcp-device-controller
    npm install --omit=dev
    cp .env.example .env
    ```
@@ -131,24 +131,24 @@ Pre-built multi-architecture images (`linux/amd64` and `linux/arm64`) are publis
 
 2. **Create the data directory and start the gateway:**
    ```bash
-   sudo mkdir -p /var/lib/mcp-device-control
+   sudo mkdir -p /var/lib/mcp-device-controller
    set -a && source .env && set +a
-   node gateway/server.js --host 127.0.0.1 --port 18742 --db /var/lib/mcp-device-control/remote-mcp.db
+   node gateway/server.js --host 127.0.0.1 --port 18742 --db /var/lib/mcp-device-controller/remote-mcp.db
    ```
 
 3. **(Recommended) Run as a `systemd` service:**
-   Save as `/etc/systemd/system/mcp-device-control.service`:
+   Save as `/etc/systemd/system/mcp-device-controller.service`:
    ```ini
    [Unit]
-   Description=MCP Device Control Gateway
+   Description=MCP Device Controller Gateway
    After=network-online.target
    Wants=network-online.target
 
    [Service]
    Type=simple
-   WorkingDirectory=/opt/mcp-device-control
-   EnvironmentFile=/opt/mcp-device-control/.env
-   ExecStart=/usr/bin/node /opt/mcp-device-control/gateway/server.js --host 127.0.0.1 --port 18742 --db /var/lib/mcp-device-control/remote-mcp.db
+   WorkingDirectory=/opt/mcp-device-controller
+   EnvironmentFile=/opt/mcp-device-controller/.env
+   ExecStart=/usr/bin/node /opt/mcp-device-controller/gateway/server.js --host 127.0.0.1 --port 18742 --db /var/lib/mcp-device-controller/remote-mcp.db
    Restart=always
    RestartSec=3
 
@@ -158,12 +158,12 @@ Pre-built multi-architecture images (`linux/amd64` and `linux/arm64`) are publis
    Enable and start it:
    ```bash
    sudo systemctl daemon-reload
-   sudo systemctl enable --now mcp-device-control
+   sudo systemctl enable --now mcp-device-controller
    ```
 
 4. **Generate your Admin Token:**
    ```bash
-   node /opt/mcp-device-control/gateway/admin.js --db /var/lib/mcp-device-control/remote-mcp.db admin-token
+   node /opt/mcp-device-controller/gateway/admin.js --db /var/lib/mcp-device-controller/remote-mcp.db admin-token
    ```
 
 5. *(Optional)* To run the **Google OAuth Proxy** without Docker, install Python 3.12+ and Redis, then run `pip install -r oauth-gateway/requirements.txt` and `python3 oauth-gateway/relay_gateway.py` with the Google OAuth variables from `.env.example`.
@@ -177,13 +177,13 @@ If you use an AI agent with shell access (**Claude Code**, **ChatGPT / Codex**, 
 #### Prompt A — Deploy the Server (Gateway + Admin UI + HTTPS)
 
 ```text
-Set up MCP Device Control (https://github.com/sayanpramanik2012/MCP-Device-Control) on this server.
+Set up MCP Device Controller (https://github.com/sayanpramanik2012/MCP-Device-Controller) on this server.
 
 1. First ask me ONLY for:
    - My public domain for the gateway (e.g. devices.yourdomain.com)
    - Whether I want Docker Compose (default) or bare-metal Node.js 22+
    - Whether I want Built-in OAuth 2.1 (default) or the optional Google OAuth Proxy
-2. If Docker Compose is chosen, download docker-compose.yml and .env.example from the repo and pull the pre-built multi-arch images (sayanpramanik/mcp-device-control:latest, plus sayanpramanik/mcp-device-control-oauth-gateway:latest if Google OAuth is selected). If bare-metal is chosen, clone the repo and follow Option 2 in README.md. Configure .env with my domain.
+2. If Docker Compose is chosen, download docker-compose.yml and .env.example from the repo and pull the pre-built multi-arch images (sayanpramanik/mcp-device-controller:latest, plus sayanpramanik/mcp-device-controller-oauth-gateway:latest if Google OAuth is selected). If bare-metal is chosen, clone the repo and follow Option 2 in README.md. Configure .env with my domain.
 3. Deploy the gateway bound to 127.0.0.1:18742 (and 127.0.0.1:18744 if Google OAuth is selected).
 4. Configure or show me the exact HTTPS reverse proxy block with WebSocket upgrades enabled.
 5. Generate my initial Admin Token using gateway/admin.js, verify the gateway responds on /admin, and print the Admin UI URL plus the MCP OAuth URL to connect my AI client.
@@ -193,7 +193,7 @@ Set up MCP Device Control (https://github.com/sayanpramanik2012/MCP-Device-Contr
 #### Prompt B — Install & Pair a Device Agent (Linux, Raspberry Pi, Windows, or Android Chroot)
 
 ```text
-Install and pair the MCP Device Control agent on this machine using my gateway at https://<YOUR-GATEWAY-DOMAIN>.
+Install and pair the MCP Device Controller agent on this machine using my gateway at https://<YOUR-GATEWAY-DOMAIN>.
 
 1. Detect the OS, CPU architecture, and whether systemd is running.
 2. Choose the matching installer from https://<YOUR-GATEWAY-DOMAIN>/admin/install.sh (Linux/macOS/chroot) or /admin/install.ps1 (Windows):
@@ -240,7 +240,7 @@ Open **Install and pair on your host** in the Admin UI, or run the installer dir
 | **Android / Linux Chroot (`--no-systemd`)** — Termux chroot, containers, WSL | `curl -fsSL https://devices.yourdomain.com/admin/install.sh \| sh -s -- --no-systemd --device-id my-phone` |
 | **Windows (PowerShell as Admin)** — Windows 10 / 11 (`x64` & `ARM64`) | `irm https://devices.yourdomain.com/admin/install.ps1 \| iex` |
 
-> **Prebuilt release bundles:** Official agent runtime archives (`linux-x64`, `linux-arm64`, `win32-x64`, `win32-arm64` + `.sha256`) are hosted on [GitHub Releases](https://github.com/sayanpramanik2012/MCP-Device-Control/releases) and fetched automatically by the installer scripts when local archives aren't mounted in `/app/download/` (override anytime via `MCP_DC_BASE_URL`).
+> **Prebuilt release bundles:** Official agent runtime archives (`linux-x64`, `linux-arm64`, `win32-x64`, `win32-arm64` + `.sha256`) are hosted on [GitHub Releases](https://github.com/sayanpramanik2012/MCP-Device-Controller/releases) and fetched automatically by the installer scripts when local archives aren't mounted in `/app/download/` (override anytime via `MCP_DC_BASE_URL`).
 
 ---
 
@@ -289,7 +289,7 @@ Add a remote MCP server in your AI client (Gemini, Claude, ChatGPT, MCP Inspecto
 ## Project Structure
 
 ```text
-MCP-Device-Control/
+MCP-Device-Controller/
 ├── gateway/               # Node.js relay server, SQLite DB, OAuth 2.1, pairing & Admin UI
 │   └── ui/                # Web Admin dashboard (devices, installers, policies, audit logs)
 ├── agent/                 # Managed device agent, policy engine & rotating local audit logger
@@ -320,4 +320,4 @@ MCP-Device-Control/
 
 Released under the **[MIT License](LICENSE)** — Copyright © 2026 Sayan Pramanik.
 
-See **[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)** for third-party open-source license notices. MCP Device Control is an independent, self-hosted project and is not affiliated with or endorsed by any third-party MCP vendor.
+See **[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)** for third-party open-source license notices. MCP Device Controller is an independent, self-hosted project and is not affiliated with or endorsed by any third-party MCP vendor.
