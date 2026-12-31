@@ -20,10 +20,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - image: mcp-device-control
+          - image: mcp-device-controller
             context: .
             file: ./Dockerfile
-          - image: mcp-device-control-oauth-gateway
+          - image: mcp-device-controller-oauth-gateway
             context: ./oauth-gateway
             file: ./oauth-gateway/Dockerfile
     steps:

@@ -12,7 +12,7 @@ export function createDownloads(root, routes) {
    fs.readFile(fullPath,'utf8',(err,text)=>{
     if(err){res.writeHead(503,{'cache-control':'no-store'});res.end();return;}
     const pub=(process.env.PUBLIC_DEVICE_URL||'').replace(/\/+$/,'');
-    const ghRelease=process.env.MCP_DC_BASE_URL||'https://github.com/sayanpramanik2012/MCP-Device-Control/releases/download/v0.2.0-completion.2';
+    const ghRelease=process.env.MCP_DC_BASE_URL||'https://github.com/sayanpramanik2012/MCP-Device-Controller/releases/download/v0.2.0-completion.2';
     const hasLocal=fs.existsSync(path.join(root,'desktopcontrol-0.2.0-completion.2-linux-x64.tar.gz'))||fs.existsSync(path.join(root,'desktopcontrol-0.2.0-completion.2-linux-arm64.tar.gz'));
     let body=text;
     if(process.env.MCP_DC_BASE_URL||!hasLocal){

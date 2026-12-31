@@ -1,6 +1,6 @@
-# Contributing to MCP Device Control
+# Contributing to MCP Device Controller
 
-Thanks for your interest in improving **MCP Device Control**!
+Thanks for your interest in improving **MCP Device Controller**!
 
 ## Workflow (Issue → Branch → Pull Request)
 

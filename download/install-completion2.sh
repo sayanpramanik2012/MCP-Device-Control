@@ -132,7 +132,7 @@ TMPDIR_WORK="$(mktemp -d /tmp/desktopcontrol-install.XXXXXX)"
 cleanup() { rm -rf "$TMPDIR_WORK"; }
 trap cleanup EXIT INT TERM
 
-printf 'Desktop Control %s (%s)\n' "$VERSION" "$PLATFORM"
+printf 'MCP Device Controller %s (%s)\n' "$VERSION" "$PLATFORM"
 printf 'Downloading verified release archive...\n'
 curl -fsSL "${BASE_URL}/${ARCHIVE}" -o "${TMPDIR_WORK}/${ARCHIVE}"
 curl -fsSL "${BASE_URL}/${ARCHIVE}.sha256" -o "${TMPDIR_WORK}/${ARCHIVE}.sha256"

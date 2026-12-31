@@ -492,7 +492,7 @@ class Installer:
         self.write(CONF+'/device.json',encoded(config),0o640,self.gid)
         self.write(CONF+'/policy.json',bodies['policy.json'],0o640,self.gid)
         self.checkpoint('after-config')
-        unit='\n'.join(['[Unit]','Description=Desktop Control dedicated native worker','After=network-online.target','Wants=network-online.target','','[Service]',
+        unit='\n'.join(['[Unit]','Description=MCP Device Controller dedicated native worker','After=network-online.target','Wants=network-online.target','','[Service]',
                         'User=dc-agent','Group=dc-agent','WorkingDirectory=/var/lib/desktop-control','Environment=HOME=/var/lib/desktop-control',
                         'Environment=PATH='+base+'/runtime/bin:/usr/bin:/bin',
                         'ExecStart='+base+'/'+m['runtime_entry']+' '+base+'/'+m['agent_entry']+' --config /etc/desktop-control/device.json --policy /etc/desktop-control/policy.json',
@@ -549,7 +549,7 @@ def main():
         return 0
     except (Refused,OSError,ValueError,KeyError,subprocess.SubprocessError) as exc:
         # Never print parsed credential material or child output on failure.
-        print('Desktop Control installer refused: '+(str(exc) if isinstance(exc,Refused) else type(exc).__name__),file=sys.stderr)
+        print('MCP Device Controller installer refused: '+(str(exc) if isinstance(exc,Refused) else type(exc).__name__),file=sys.stderr)
         return 1
 
 if __name__=='__main__':

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Apply main branch protection rulesets (requires GitHub Pro on private repos, or a public repo on GitHub Free).
 set -euo pipefail
-REPO="sayanpramanik2012/MCP-Device-Control"
+REPO="sayanpramanik2012/MCP-Device-Controller"
 
 echo "Creating Ruleset 1: Protect main (PR + CODEOWNERS + verify CI check)..."
 gh api --method POST "repos/${REPO}/rulesets" --input - <<'JSON'

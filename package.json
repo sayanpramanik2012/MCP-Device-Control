@@ -1,12 +1,12 @@
 {
-  "name": "mcp-device-control",
+  "name": "mcp-device-controller",
   "version": "0.2.0",
   "type": "module",
   "description": "Self-hosted multi-device MCP fleet & security control plane",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/sayanpramanik2012/MCP-Device-Control.git"
+    "url": "https://github.com/sayanpramanik2012/MCP-Device-Controller.git"
   },
   "engines": {
     "node": ">=22.13.0"
