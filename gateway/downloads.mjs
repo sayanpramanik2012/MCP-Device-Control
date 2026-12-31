@@ -7,7 +7,20 @@ export function createDownloads(root, routes) {
   if(!entry)return false;
   if(!['GET','HEAD'].includes(req.method)){res.writeHead(405,{'allow':'GET, HEAD'});res.end();return true;}
   if(path.basename(entry.file)!==entry.file)throw Error('Invalid published filename');
-  fs.open(path.join(root,entry.file),fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW,(err,fd)=>{
+  const fullPath=path.join(root,entry.file);
+  if(entry.type.startsWith('text/plain')&&(entry.file.endsWith('.sh')||entry.file.endsWith('.ps1'))){
+   fs.readFile(fullPath,'utf8',(err,text)=>{
+    if(err){res.writeHead(503,{'cache-control':'no-store'});res.end();return;}
+    const pub=(process.env.PUBLIC_DEVICE_URL||'').replace(/\/+$/,'');
+    const body=pub?text.replaceAll('https://devices.example.com',pub):text;
+    const buf=Buffer.from(body,'utf8');
+    res.writeHead(200,{'content-type':entry.type,'content-length':buf.length,'x-content-type-options':'nosniff','cache-control':'no-store'});
+    if(req.method==='HEAD'){res.end();return;}
+    res.end(buf);
+   });
+   return true;
+  }
+  fs.open(fullPath,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW,(err,fd)=>{
    if(err){res.writeHead(503,{'cache-control':'no-store'});res.end();return;}
    fs.fstat(fd,(err,st)=>{
     if(err||!st.isFile()||st.nlink!==1){fs.close(fd,()=>{});res.writeHead(503);res.end();return;}
