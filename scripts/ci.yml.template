@@ -1,0 +1,28 @@
+name: verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Syntax check JavaScript/ESM files
+        run: npm run check
+      - name: Syntax check installer & OAuth gateway scripts
+        run: |
+          bash -n download/install-completion2.sh
+          python3 -m py_compile download/install-native.py oauth-gateway/relay_gateway.py oauth-gateway/trusted_context.py
+      - name: Check for private domains or secrets
+        run: |
+          if grep -rnI --exclude-dir=.git --exclude-dir=node_modules --exclude-dir=.github -E "@gmail\.com|BEGIN.*PRIVATE KEY|ghp_|github_pat_" .; then
+            echo "Private reference or secret detected!"
+            exit 1
+          fi

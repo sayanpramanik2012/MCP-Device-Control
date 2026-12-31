@@ -1,0 +1,25 @@
+{
+  "name": "mcp-device-control",
+  "version": "0.2.0",
+  "type": "module",
+  "description": "Self-hosted multi-device MCP fleet & security control plane",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sayanpramanik2012/MCP-Device-Control.git"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "gateway": "node gateway/server.js",
+    "agent": "node agent/agent.js",
+    "admin": "node gateway/admin.js",
+    "check": "for f in gateway/*.js gateway/*.mjs gateway/ui/*.js agent/*.js agent/*.mjs; do node --check \"$f\" || exit 1; done"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.1",
+    "qrcode": "^1.5.4",
+    "ws": "^8.22.0"
+  }
+}

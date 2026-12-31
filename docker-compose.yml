@@ -1,0 +1,43 @@
+services:
+  mcp-device-control:
+    build: .
+    container_name: mcp-device-control
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:18742:8765"
+    env_file:
+      - .env
+    volumes:
+      - mcp-device-control-data:/data
+
+  # Optional: Google Account OAuth proxy in front of the relay.
+  # Start with: docker compose --profile google-oauth up -d --build
+  oauth-gateway:
+    build: ./oauth-gateway
+    container_name: mcp-device-control-oauth-gateway
+    profiles: ["google-oauth"]
+    restart: unless-stopped
+    depends_on:
+      - mcp-device-control
+      - oauth-store
+    ports:
+      - "127.0.0.1:18744:18744"
+    env_file:
+      - .env
+    environment:
+      RELAY_MCP_URL: http://mcp-device-control:8765/mcp
+      REDIS_HOST: oauth-store
+      REDIS_PORT: "6379"
+
+  oauth-store:
+    image: redis:7-alpine
+    container_name: mcp-device-control-oauth-store
+    profiles: ["google-oauth"]
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - mcp-device-control-redis:/data
+
+volumes:
+  mcp-device-control-data:
+  mcp-device-control-redis:
