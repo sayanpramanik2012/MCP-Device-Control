@@ -1,6 +1,6 @@
 services:
   mcp-device-control:
-    build: .
+    image: sayanpramanik/mcp-device-control:latest
     container_name: mcp-device-control
     restart: unless-stopped
     ports:
@@ -11,9 +11,9 @@ services:
       - mcp-device-control-data:/data
 
   # Optional: Google Account OAuth proxy in front of the relay.
-  # Start with: docker compose --profile google-oauth up -d --build
+  # Start with: docker compose --profile google-oauth up -d
   oauth-gateway:
-    build: ./oauth-gateway
+    image: sayanpramanik/mcp-device-control-oauth-gateway:latest
     container_name: mcp-device-control-oauth-gateway
     profiles: ["google-oauth"]
     restart: unless-stopped

@@ -9,7 +9,7 @@ Connect your Linux servers, Raspberry Pis, Windows PCs, and Android Linux chroot
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-22%2B-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
-[![Docker](https://img.shields.io/badge/Docker-Compose%20Ready-2496ED?logo=docker&logoColor=white)](docker-compose.yml)
+[![Docker Hub](https://img.shields.io/badge/Docker%20Hub-amd64%20%7C%20arm64-2496ED?logo=docker&logoColor=white)](https://hub.docker.com/r/sayanpramanik/mcp-device-control)
 [![MCP](https://img.shields.io/badge/Protocol-MCP%20%2F%20OAuth%202.1-6366F1)](#connecting-ai-clients-oauth)
 [![Platforms](https://img.shields.io/badge/Platforms-Linux%20%7C%20Windows%20%7C%20Android%20Chroot-111827)](#installing-device-agents)
 
@@ -66,10 +66,13 @@ Choose the setup method that fits your workflow:
 
 ### Option 1: Deploy with Docker Compose (Recommended)
 
-1. **Clone and configure `.env`:**
+Pre-built multi-architecture images (`linux/amd64` and `linux/arm64`) are published automatically to Docker Hub on every `main` release—no local build or Git clone required.
+
+1. **Download `docker-compose.yml` and `.env.example`:**
    ```bash
-   git clone https://github.com/sayanpramanik2012/MCP-Device-Control.git
-   cd MCP-Device-Control
+   mkdir -p mcp-device-control && cd mcp-device-control
+   curl -fsSLO https://raw.githubusercontent.com/sayanpramanik2012/MCP-Device-Control/main/docker-compose.yml
+   curl -fsSLO https://raw.githubusercontent.com/sayanpramanik2012/MCP-Device-Control/main/.env.example
    cp .env.example .env
    ```
    Set your public domain in `.env`:
@@ -80,11 +83,11 @@ Choose the setup method that fits your workflow:
    RMCP_DELEGATION_MODE=strict
    ```
 
-2. **Start with Docker Compose** (uses [`docker-compose.yml`](docker-compose.yml)):
+2. **Start with Docker Compose** (pulls pre-built images from [`docker-compose.yml`](docker-compose.yml)):
    ```yaml
    services:
      mcp-device-control:
-       build: .
+       image: sayanpramanik/mcp-device-control:latest
        container_name: mcp-device-control
        restart: unless-stopped
        ports:
@@ -96,11 +99,15 @@ Choose the setup method that fits your workflow:
    ```
    - **Core gateway + Admin UI + Built-in OAuth 2.1:**
      ```bash
-     docker compose up -d --build
+     docker compose up -d
      ```
    - **With optional Google Account OAuth Proxy + Redis:**
      ```bash
-     docker compose --profile google-oauth up -d --build
+     docker compose --profile google-oauth up -d
+     ```
+   - **Update later to the latest release:**
+     ```bash
+     docker compose pull && docker compose up -d
      ```
 
 3. **Generate your Admin Token and open the Web UI:**
@@ -176,7 +183,7 @@ Set up MCP Device Control (https://github.com/sayanpramanik2012/MCP-Device-Contr
    - My public domain for the gateway (e.g. devices.yourdomain.com)
    - Whether I want Docker Compose (default) or bare-metal Node.js 22+
    - Whether I want Built-in OAuth 2.1 (default) or the optional Google OAuth Proxy
-2. Clone the repository, review README.md and .env.example, and configure .env with my domain.
+2. If Docker Compose is chosen, download docker-compose.yml and .env.example from the repo and pull the pre-built multi-arch images (sayanpramanik/mcp-device-control:latest, plus sayanpramanik/mcp-device-control-oauth-gateway:latest if Google OAuth is selected). If bare-metal is chosen, clone the repo and follow Option 2 in README.md. Configure .env with my domain.
 3. Deploy the gateway bound to 127.0.0.1:18742 (and 127.0.0.1:18744 if Google OAuth is selected).
 4. Configure or show me the exact HTTPS reverse proxy block with WebSocket upgrades enabled.
 5. Generate my initial Admin Token using gateway/admin.js, verify the gateway responds on /admin, and print the Admin UI URL plus the MCP OAuth URL to connect my AI client.
