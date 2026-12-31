@@ -1,5 +1,14 @@
+import json
 import os
 from pathlib import Path
+from urllib.parse import urlparse
+
+_public_auth_url = os.environ.get("PUBLIC_AUTH_URL", "https://auth.example.com").rstrip("/")
+_public_host = urlparse(_public_auth_url).hostname
+if _public_host and "FASTMCP_HTTP_ALLOWED_HOSTS" not in os.environ:
+    os.environ["FASTMCP_HTTP_ALLOWED_HOSTS"] = json.dumps(
+        [_public_host, f"{_public_host}:*", "127.0.0.1:*", "localhost:*"]
+    )
 
 from cryptography.fernet import Fernet
 from fastmcp import Client, FastMCP
@@ -32,11 +41,13 @@ auth = CanonicalGoogleProvider(
     required_scopes=["openid", "https://www.googleapis.com/auth/userinfo.email"],
     jwt_signing_key=os.environ["JWT_SIGNING_KEY"],
     client_storage=FernetEncryptionWrapper(
-        key_value=RedisStore(host=os.environ.get("REDIS_HOST", "127.0.0.1"), port=16380),
+        key_value=RedisStore(
+            host=os.environ.get("REDIS_HOST", "127.0.0.1"),
+            port=int(os.environ.get("REDIS_PORT", "6379")),
+        ),
         fernet=Fernet(os.environ["STORAGE_ENCRYPTION_KEY"]),
     ),
 )
-_public_auth_url = os.environ.get("PUBLIC_AUTH_URL", "https://auth.example.com").rstrip("/")
 _assets_dir = Path(__file__).resolve().parent / "assets"
 _mcp_icons = []
 try:

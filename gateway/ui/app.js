@@ -38,7 +38,7 @@ const LEVELS = {
   standard: {
     label: 'Standard Access',
     tag: 'non-root',
-    help: 'Use files, apps and commands available to the Desktop Control account. No administrator access.',
+    help: 'Use files, apps and commands available to the MCP Device Control account. No administrator access.',
   },
   read_only: {
     label: 'Read Only',
@@ -446,7 +446,7 @@ async function emergencyStop() {
 }
 
 async function confirmDeviceRevoke(device) {
-  if (!(await confirmModal({ title: 'Remove device?', message: 'Remove ' + (device.name || device.device_id) + '? This disconnects the device. It does not uninstall Desktop Control.', confirmText: 'Remove device', danger: true }))) return;
+  if (!(await confirmModal({ title: 'Remove device?', message: 'Remove ' + (device.name || device.device_id) + '? This disconnects the device. It does not uninstall MCP Device Control.', confirmText: 'Remove device', danger: true }))) return;
   try {
     await api('/devices/' + encodeURIComponent(device.device_id) + '/revoke', { body: {} });
     toast('Device removed.');
@@ -1440,7 +1440,7 @@ function buildConnectGuidePanel(defaultOpen) {
       label: 'Cursor / VS Code',
       icon: 'cursor',
       steps: [
-        'Add the Desktop Control entry below to your MCP config file (mcp.json).',
+        'Add the MCP Device Control entry below to your MCP config file (mcp.json).',
         'Reload MCP servers and complete the Google OAuth prompt in your browser.',
         'Return here and enable the connection toggle above.',
       ],
@@ -1599,7 +1599,7 @@ async function renderPairing(current = drawId) {
     h('div', { class: 'page-head' },
       h('div', {},
         h('h1', {}, 'Add a device'),
-        h('p', {}, 'Follow these three steps to pair a host with Desktop Control.')),
+        h('p', {}, 'Follow these three steps to pair a host with MCP Device Control.')),
       h('div', { class: 'head-actions' },
         h('button', { type: 'button', class: 'btn btn-secondary', onclick: () => { pairingOpen = false; render(); } }, svgIcon('back'), 'Back to Access & Devices'))),
     h('article', { class: 'panel' },

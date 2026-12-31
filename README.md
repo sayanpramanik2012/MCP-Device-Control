@@ -240,7 +240,7 @@ Open **Install and pair on your host** in the Admin UI, or run the installer dir
 | **Android / Linux Chroot (`--no-systemd`)** — Termux chroot, containers, WSL | `curl -fsSL https://devices.yourdomain.com/admin/install.sh \| sh -s -- --no-systemd --device-id my-phone` |
 | **Windows (PowerShell as Admin)** — Windows 10 / 11 (`x64` & `ARM64`) | `irm https://devices.yourdomain.com/admin/install.ps1 \| iex` |
 
-> **Prebuilt release bundles:** Binary agent runtime archives (`.tar.gz` / `.zip` + `.sha256`) are intentionally kept out of Git history. Host them via **GitHub Releases** (and set `MCP_DC_BASE_URL`) or mount them into `/app/download/` on the gateway container.
+> **Prebuilt release bundles:** Official agent runtime archives (`linux-x64`, `linux-arm64`, `win32-x64`, `win32-arm64` + `.sha256`) are hosted on [GitHub Releases](https://github.com/sayanpramanik2012/MCP-Device-Control/releases) and fetched automatically by the installer scripts when local archives aren't mounted in `/app/download/` (override anytime via `MCP_DC_BASE_URL`).
 
 ---
 
